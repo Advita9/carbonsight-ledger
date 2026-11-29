@@ -2,14 +2,34 @@ import json
 import boto3
 import os
 
-bedrock = boto3.client("bedrock-runtime")
+
+def get_bedrock_client():
+    """
+    Lazily initialize the Bedrock Runtime client.
+    This allows local imports and mocked tests without AWS configuration.
+    """
+    region = os.getenv("AWS_REGION") or os.getenv("AWS_DEFAULT_REGION")
+
+    if region:
+        return boto3.client(
+            "bedrock-runtime",
+            region_name=region
+        )
+
+    return boto3.client("bedrock-runtime")
 
 
 # ---------------------------
-#  TITAN EMBEDDING FUNCTION
+# TITAN EMBEDDING FUNCTION
 # ---------------------------
+
 def embed_text(text: str):
-    model_id = os.getenv("EMBED_MODEL_ID")  # e.g. amazon.titan-embed-text-v2:0
+    model_id = os.getenv("EMBED_MODEL_ID")
+
+    if not model_id:
+        raise ValueError("EMBED_MODEL_ID environment variable is not configured")
+
+    bedrock = get_bedrock_client()
 
     body = {
         "inputText": text
@@ -23,22 +43,26 @@ def embed_text(text: str):
     )
 
     data = json.loads(response["body"].read())
+
     return data["embedding"]
 
 
 # ---------------------------
-#  NOVA CHAT COMPLETION (Converse API)
+# NOVA CHAT COMPLETION
 # ---------------------------
+
 def invoke_nova(model_id: str, prompt: str, max_tokens: int = 200):
     """
     Calls Amazon Nova using the Converse API.
     """
 
+    bedrock = get_bedrock_client()
+
     messages = [
         {
             "role": "user",
             "content": [
-                { "text": prompt }
+                {"text": prompt}
             ]
         }
     ]
@@ -53,5 +77,4 @@ def invoke_nova(model_id: str, prompt: str, max_tokens: int = 200):
         }
     )
 
-    # Extract assistant text response
     return response["output"]["message"]["content"][0]["text"]
