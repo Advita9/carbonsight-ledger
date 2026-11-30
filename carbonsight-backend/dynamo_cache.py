@@ -71,7 +71,7 @@ def save_to_cache(prompt: str, embedding, response: str, model: str):
     prompt_hash = hash_prompt(prompt)
 
     entry = {
-        "promptHash": prompt_hash,
+        "prompt_hash": prompt_hash,
         "prompt": prompt,
         "embedding": embedding,
         "response": response,

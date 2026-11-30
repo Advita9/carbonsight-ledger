@@ -1,4 +1,10 @@
-export default function CarbonProgressBar({ used = 0, saved = 0 }) {
+// src/components/CarbonProgressBar.jsx
+
+export default function CarbonProgressBar({
+  used = 0,
+  saved = 0,
+  demo = false,
+}) {
   const total = used + saved;
   const percentSaved = total > 0 ? (saved / total) * 100 : 0;
 
@@ -20,6 +26,12 @@ export default function CarbonProgressBar({ used = 0, saved = 0 }) {
         <span className="text-red-400">{used.toFixed(6)} kWh</span>
         <span className="text-green-400">{saved.toFixed(6)} kWh</span>
       </div>
+
+      {demo && (
+        <p className="text-[10px] text-yellow-400">
+          Illustrative demo estimates — not measured values
+        </p>
+      )}
     </div>
   );
 }

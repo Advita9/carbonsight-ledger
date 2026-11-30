@@ -29,7 +29,8 @@ def analyze_prompt(prompt: str):
             100
         )
         parsed = json.loads(raw)
-    except:
+    except Exception as e:
+        print(f"COACH MODEL ERROR: {e}")
         parsed = {
             "clarity": 55,
             "advice": "Try simplifying your wording."

@@ -107,61 +107,55 @@ import { useMemo } from "react";
 
 export default function Sidebar({ history }) {
 
+
   // 🔥 Compute stats dynamically based on history
   const {
   modelCounts,
   cachedCount,
   totalCO2Saved,
   totalEnergyUsed,
-  totalEnergySaved
+  totalEnergySaved,
+  isDemo
 } = useMemo(() => {
-
-  let modelCounts = {};
+  const modelCounts = {};
   let cachedCount = 0;
   let totalCO2Saved = 0;
   let totalEnergyUsed = 0;
   let totalEnergySaved = 0;
+  let isDemo = false;
 
-  // Helper: find original non-cached message for cache hits
-  const findOriginal = (cachedMsg) =>
-    history.find(m =>
-      m.role === "assistant" &&
-      !m.cached &&
-      m.model === cachedMsg.model &&
-      m.text === cachedMsg.text // matching predicted response
-    );
-
-  history.forEach(msg => {
+  history.forEach((msg) => {
     if (msg.role !== "assistant") return;
 
-    // Count model usage
     if (msg.model) {
       modelCounts[msg.model] = (modelCounts[msg.model] || 0) + 1;
     }
 
     if (msg.cached) {
       cachedCount++;
-
-      // 🔥 Cached = add entire original actual_kwh as saved energy
-      const original = findOriginal(msg);
-      if (original?.carbon?.actual_kwh != null) {
-        const savedKwh = original.carbon.actual_kwh;
-        totalEnergySaved += savedKwh;
-
-        // CO₂ conversion
-        totalCO2Saved += savedKwh * 0.475;
-      }
-      return; // skip remaining logic for cached
+      return;
     }
 
-    // Normal uncached inference
-    if (msg.carbon) {
-      const { predicted_kwh, actual_kwh } = msg.carbon;
+    if (!msg.carbon) return;
 
-      if (actual_kwh != null) totalEnergyUsed += actual_kwh;
-      if (predicted_kwh != null && actual_kwh != null) {
-        totalEnergySaved += Math.max(predicted_kwh - actual_kwh, 0);
-        totalCO2Saved += Math.max(predicted_kwh - actual_kwh, 0) * 0.475;
+    const carbon = msg.carbon;
+
+    if (msg.demo || carbon.demo) {
+      isDemo = true;
+
+      totalEnergyUsed += carbon.energy_used_kwh ?? carbon.predicted_kwh ?? 0;
+      totalEnergySaved += carbon.energy_saved_kwh ?? 0;
+      totalCO2Saved += carbon.carbon_saved_kg ?? 0;
+    } else {
+      const actual = carbon.actual_kwh ?? 0;
+      const predicted = carbon.predicted_kwh ?? 0;
+
+      totalEnergyUsed += actual;
+
+      if (carbon.actual_kwh != null && carbon.predicted_kwh != null) {
+        const saved = Math.max(predicted - actual, 0);
+        totalEnergySaved += saved;
+        totalCO2Saved += saved * 0.475;
       }
     }
   });
@@ -171,7 +165,8 @@ export default function Sidebar({ history }) {
     cachedCount,
     totalCO2Saved,
     totalEnergyUsed,
-    totalEnergySaved
+    totalEnergySaved,
+    isDemo
   };
 }, [history]);
  // Recalculates every time messages change
@@ -226,6 +221,7 @@ export default function Sidebar({ history }) {
           <CarbonProgressBar
             used={totalEnergyUsed}
             saved={totalEnergySaved}
+            demo={isDemo}
           />
         </div>
 

@@ -657,8 +657,12 @@ export default function App() {
         }
       );
 
-      const data = await res.json();
+      const raw = await res.text();
+      const backend = JSON.parse(raw);
+      const data = backend.body ? JSON.parse(backend.body) : backend;
+
       const steps = data.plan || [];
+      plan = steps;
 
       setPlanSteps(steps);
 
@@ -708,22 +712,69 @@ export default function App() {
       const parsed = backend.body ? JSON.parse(backend.body) : backend;
 
       const assistantMessage = {
-        role: "assistant",
-        text: parsed.response,
-        model: parsed.modelUsed,
-        cached: parsed.cached || false,
-        carbon: parsed.carbon ? {
-          predicted_kwh: parsed.carbon.predicted_kwh,
-          actual_kwh: parsed.carbon.actual_kwh,
-          predicted_co2: parsed.carbon.predicted_co2,
-          actual_co2: parsed.carbon.actual_co2
-        } : null
-      };
+  role: "assistant",
+  text: parsed.response,
+  model: parsed.modelUsed,
+  cached: parsed.cached || false,
+  demo: parsed.demo_mode || false,
+  simulationNotice: parsed.simulation_notice || null,
 
+  carbon: parsed.carbon
+    ? {
+        predicted_kwh: parsed.carbon.predicted_kwh,
+        actual_kwh: parsed.carbon.actual_kwh,
+        predicted_co2: parsed.carbon.predicted_co2,
+        actual_co2: parsed.carbon.actual_co2,
+
+        // Demo estimates
+        energy_used_kwh:
+          parsed.energy_used_kwh ?? parsed.carbon.predicted_kwh ?? 0,
+
+        energy_saved_kwh:
+          parsed.energy_saved_kwh ?? 0,
+
+        carbon_used_kg:
+          parsed.carbon_used_kg ?? parsed.carbon.predicted_co2 ?? 0,
+
+        carbon_saved_kg:
+          parsed.carbon_saved_kg ?? 0,
+
+        demo: parsed.carbon.demo || parsed.demo_mode || false,
+      }
+    : null,
+
+  executionMetrics: parsed.execution_metrics || null,
+  qualityGate: parsed.quality_gate || null,
+  budget: parsed.budget || null,
+};
       setMessages(prev => [...prev, assistantMessage]);
 
       setModelUsed(parsed.modelUsed);
-      setCarbonData(parsed.carbon || null);
+
+      setCarbonData(
+  parsed.carbon
+    ? {
+        ...parsed.carbon,
+
+        energy_used_kwh:
+          parsed.energy_used_kwh ?? parsed.carbon.predicted_kwh ?? 0,
+
+        energy_saved_kwh:
+          parsed.energy_saved_kwh ?? 0,
+
+        carbon_used_kg:
+          parsed.carbon_used_kg ?? parsed.carbon.predicted_co2 ?? 0,
+
+        carbon_saved_kg:
+          parsed.carbon_saved_kg ?? 0,
+
+        demo: parsed.demo_mode || parsed.carbon.demo || false,
+
+        simulation_notice:
+          parsed.simulation_notice || null,
+      }
+    : null
+);
 
     } catch (err) {
       console.error(err);

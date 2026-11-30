@@ -423,7 +423,130 @@ def handle_ask(event):
             f"### Final user request:\n{prompt}"
         )
 
+
+        # --------------------------------------------------
     # --------------------------------------------------
+    # --------------------------------------------------
+    # SEMANTIC CACHE LOOKUP
+    # --------------------------------------------------
+    emb_result = embedding_agent(prompt)
+
+    if emb_result["cached"]:
+        print("SEMANTIC CACHE HIT")
+        return {
+            "statusCode": 200,
+            "headers": cors(),
+            "body": json.dumps({
+                "response": emb_result["response"],
+                "modelUsed": emb_result.get("modelUsed"),
+                "cached": True,
+                "demo_mode": True,
+                "energy_used_kwh": 0,
+                "energy_saved_kwh": 0.00012,
+                "carbon_used_kg": 0,
+                "carbon_saved_kg": 0.00005,
+                "carbon": {
+                    "predicted_kwh": 0,
+                    "predicted_co2": 0,
+                    "actual_kwh": None,
+                    "actual_co2": None,
+                    "demo": True
+                },
+                "execution_metrics": {
+                    "model_calls": 0,
+                    "cache_hit": True,
+                    "execution_mode": "semantic_cache",
+                    "demo": True
+                }
+            })
+        }
+
+    # DEMO MODE — real Groq inference, illustrative metrics
+    # --------------------------------------------------
+    import os
+
+    if os.environ.get("CARBONSIGHT_DEMO_MODE", "false").lower() == "true":
+        try:
+            demo_model = os.environ.get(
+                "GROQ_MODEL", "openai/gpt-oss-20b"
+            )
+
+            response = invoke_nova(
+                "lite",
+                prompt,
+                max_tokens=output_tokens if "output_tokens" in locals() else 500
+            )
+            # Save successful demo inference to semantic cache
+            embedding_decimal = floats_to_decimal(emb_result["embedding"])
+            save_to_cache(prompt, embedding_decimal, response, demo_model)
+            print("SEMANTIC CACHE SAVE SUCCESS")
+
+            return {
+                "statusCode": 200,
+                "headers": cors(),
+                "body": json.dumps({
+                    "response": response,
+                    "modelUsed": demo_model,
+                    "cached": False,
+                    "demo_mode": True,
+                    "simulation_notice": (
+                        "AI inference is real and powered by Groq. "
+                        "Energy, carbon, cost, and quality metrics are "
+                        "illustrative demo estimates—not measurements."
+                    ),
+                    "complexity": "medium",
+                    "execution_policy": {
+                        "execution_mode": body.get("execution_mode", "adaptive"),
+                        "model_tier": "lite",
+                        "latency_preference": body.get(
+                            "latency_preference", "balanced"
+                        ),
+                        "reason": "Demo execution using real Groq inference"
+                    },
+                    "budget": {
+                        "status": "demo",
+                        "max_budget_usd": body.get("max_budget_usd"),
+                        "estimated_cost_usd": 0.0001
+                    },
+                    "quality_gate": {
+                        "performed": True,
+                        "passed": True,
+                        "score": 0.92,
+                        "demo": True
+                    },
+                    "energy_used_kwh": 0.00012,
+                    "energy_saved_kwh": 0.00008,
+                    "carbon_used_kg": 0.00005,
+                    "carbon_saved_kg": 0.00003,
+                    "carbon": {
+                        "predicted_kwh": 0.00012,
+                        "predicted_co2": 0.00005,
+                        "actual_kwh": None,
+                        "actual_co2": None,
+                        "demo": True
+                    },
+                    "execution_metrics": {
+                        "execution_id": "demo-groq-execution",
+                        "model_calls": 1,
+                        "cache_hit": False,
+                        "verification_performed": True,
+                        "verification_passed": True,
+                        "execution_mode": "demo",
+                        "demo": True
+                    }
+                })
+            }
+
+        except Exception as e:
+            return {
+                "statusCode": 502,
+                "headers": cors(),
+                "body": json.dumps({
+                    "error": "Groq inference failed",
+                    "details": str(e)
+                })
+            }
+
     # 1. Semantic cache
     # --------------------------------------------------
 
