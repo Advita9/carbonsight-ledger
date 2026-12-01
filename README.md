@@ -1,506 +1,684 @@
-# Carbonsight  
-**Carbon-Aware Agentic AI Platform built on AWS**
+# CarbonSight 🌱
 
-Carbonsight is an **enterprise-first generative AI orchestration platform** that makes AI usage **measurable, optimizable, and sustainable**.  
+### Carbon-Aware Agentic AI Orchestration Platform
 
-Prompting currently has been reduced to mere text inputs.
+**Make AI inference measurable, optimizable, and sustainable.**
 
-CarbonSight
-- creates a prompt life cycle
-- uses genAI to handle optimisation of the prompt's entire life cycle. 
+CarbonSight is an enterprise-oriented AI orchestration layer designed to reduce the computational, monetary, and environmental cost of generative AI inference.
 
-This can be usedful for ESG reporting and carbon-credit mapping. 
+Rather than treating every prompt as an independent request to an LLM, CarbonSight introduces an optimization lifecycle around AI inference—analyzing prompts, reducing unnecessary tokens, reusing semantically similar responses, planning execution, and routing requests to the appropriate model tier.
 
-It introduces carbon-aware routing, semantic caching, and agent-driven prompt intelligence to reduce the environmental cost of large language models without sacrificing user experience.
-
-This project was built as part of an **AWS-sponsored Generative AI hackathon**, using Amazon Bedrock, AWS Lambda, DynamoDB, and a modern React frontend.
+> **The core idea:** The most sustainable inference is the inference you don't need to perform—and when inference is necessary, it should use no more compute than the task requires.
 
 ---
 
-## Problem Statement
+## 🚀 Overview
 
-As generative AI adoption grows, its **energy consumption and carbon footprint remain largely invisible** to users and organizations. Most AI systems optimize for speed or cost, but not sustainability.
+As generative AI adoption scales, inference becomes a growing source of computational cost, latency, and energy consumption.
 
-Carbonsight addresses this gap by making AI systems **carbon-aware by design**.
+Most AI applications optimize for response quality and speed while overlooking opportunities to:
 
----
+- Eliminate redundant inference through semantic caching
+- Reduce prompt complexity and unnecessary tokens
+- Allocate reasoning effort according to task requirements
+- Select appropriately sized models
+- Track and visualize AI resource consumption
 
-## Core Idea
+CarbonSight introduces an **agentic optimization layer** that intelligently manages the lifecycle of an AI request.
 
-Carbonsight helps developers and organizations:
-- Measure the energy and CO₂ impact of AI usage
-- Actively reduce carbon emissions through intelligent agents
-- Visualize and incentivize sustainable AI behavior
-
----
-
-## Tehcnological Tri-agentic Architecture 
-
-1. **Routing Agent**:
-Classifies prompt complexity and selects the most carbon-efficient Amazon Nova model (Micro / Lite / Pro), along with a bounded token budget.
-
-2. **Embedding Agent**:
-Generates semantic embeddings and checks DynamoDB for similar past prompts. Cache hits bypass inference entirely, resulting in near-zero energy usage.
-
-3. **Thinking Agent**:
-Controls reasoning depth by allocating a strict thinking budget, preventing over-generation and unnecessary token consumption
-
-
-<img src="images/arch-diagram.png" alt="A beautiful landscape" width="1200" height="500">
-
-## Key Features
-
-### 1. Carbon-Aware Model Routing
-Each request is dynamically routed to the **lowest-carbon viable model** based on task complexity.
-
-- Micro → Lite → Pro model selection
-- Token-aware and complexity-aware routing
-- Prevents unnecessary use of high-carbon models
+The platform is designed for organizations building AI-powered applications that want greater control over inference efficiency, operational cost, and sustainability.
 
 ---
 
-### 2. Semantic & Embedding-Based Caching
-Carbonsight avoids redundant LLM calls by:
+## 💡 What CarbonSight Does
 
-- Generating embeddings for incoming prompts
-- Performing semantic similarity matching
-- Serving cached responses when similarity exceeds a threshold
+CarbonSight transforms a conventional prompt-response interaction into an optimized execution pipeline.
 
-This directly saves compute, cost, and carbon emissions.
-
----
-
-### 3. R-EcoWrite (Prompt Optimization Agent)
-An agent that rewrites user prompts to be:
-
-- Shorter
-- Less redundant
-- Semantically equivalent
-
-The optimized prompt is used internally, while the user always sees their original input.  
-Carbon savings are transparently displayed in the UI.
+| Capability | Purpose |
+|---|---|
+| Prompt Intelligence | Understand request complexity and identify optimization opportunities |
+| R-EcoWrite | Rewrite prompts to reduce redundancy and token consumption |
+| Semantic Caching | Reuse responses to semantically similar requests |
+| Adaptive Model Routing | Select the appropriate model tier for the task |
+| Eco-Plan | Generate structured execution plans for complex queries |
+| Thinking Budget | Control reasoning and response-generation effort |
+| Carbon Analytics | Estimate and visualize energy and emissions impact |
 
 ---
 
-### 4. Prompt Coach (Pre-Send Guidance)
-A lightweight agent that runs **before** a prompt is sent:
+## ✨ Key Features
 
-- Analyzes clarity and redundancy
-- Estimates energy usage
-- Suggests improvements without triggering an LLM call
+### 1. ♻️ Carbon-Aware Model Routing
 
-This reduces wasted tokens and improves output quality.
+Different requests require different levels of reasoning.
 
----
+CarbonSight's planned adaptive routing engine evaluates requests based on:
 
-### 5. Eco-Plan Agent (Structured Reasoning)
-For medium and complex queries, Carbonsight can:
+- Task complexity
+- Risk and reliability requirements
+- Latency preferences
+- Quality requirements
+- Estimated execution cost
 
-- Generate a step-by-step execution plan
-- Display the plan to the user
-- Inject the plan into the final LLM request
+It then selects the lowest-cost model tier capable of handling the task.
 
-This improves reasoning quality, reduces hallucinations, and controls carbon usage.
+#### Planned model hierarchy
 
----
+| Tier | Model | Intended workload |
+|---|---|---|
+| 🟢 Micro | Amazon Nova Micro | Classification, simple queries, lightweight tasks |
+| 🟡 Lite | Amazon Nova Lite | Standard queries and moderate reasoning |
+| 🔴 Pro | Amazon Nova Pro | Complex reasoning and demanding tasks |
 
-### 6. Carbon Forecasting (Pluggable)
-The system supports:
+The routing architecture is designed to prevent unnecessary escalation to larger models.
 
-- Historical energy tracking
-- Carbon usage forecasting
-- Dashboard-level sustainability insights
-
-A forecasting agent is included as an extensible module.
+**Current prototype:** The routing architecture is being demonstrated using a single Groq-hosted inference model due to model-access constraints. Multi-model adaptive inference using Nova Micro, Lite, and Pro is planned for the MVP.
 
 ---
 
-## Project Feature Gallery (UI screenshots)
+### 2. 🧠 Semantic Caching
 
-<img src="images/feature1.jpeg" alt="A beautiful landscape">
+CarbonSight identifies semantically similar requests and reuses previous responses rather than performing redundant inference.
 
----
+The pipeline:
 
-<img src="images/feature.2.jpeg" alt="A beautiful landscape">
+1. Generates a semantic representation of the incoming request.
+2. Searches for similar previously processed prompts.
+3. Evaluates similarity against a configurable threshold.
+4. Returns a cached response when appropriate.
+5. Executes inference only when no suitable response exists.
 
----
+#### Benefits
 
-<img src="images/feature3.jpeg" alt="A beautiful landscape">
+- Reduced redundant inference
+- Lower latency
+- Reduced compute consumption
+- Potential reduction in inference costs and emissions
 
----
-
-<img src="images/feature4.png" alt="A beautiful landscape">
-
----
-
-
-## Reading the Carbonsight Interface
-
-Carbonsight uses simple visual signals to make model choice, efficiency, and sustainability transparent. Every UI element reflects a real backend decision.
+Cache hits bypass the generation stage entirely.
 
 ---
 
-### Model Indicator (Top Bar)
+### 3. ✍️ R-EcoWrite — Prompt Optimization Agent
 
-The animated bubble shows which class of model powered the latest response:
+R-EcoWrite optimizes prompts before execution.
 
-- **Green** — Low-carbon execution  
-  Cached responses, optimized prompts, or lightweight models (Nova Micro)
+It identifies:
 
-- **Yellow** — Medium complexity  
-  Balanced reasoning with controlled cost (Nova Lite)
+- Redundant instructions
+- Unnecessary verbosity
+- Ambiguous phrasing
+- Repeated contextual information
 
-- **Red** — High complexity  
-  Large models used only when required (Nova Pro)
+The agent rewrites prompts while attempting to preserve their original intent.
 
-Model selection is handled by the routing agent, not the frontend.
+**Design principle:** The user's original prompt remains visible, while optimization occurs internally.
+
+The system can expose the optimized prompt and estimated token savings to maintain transparency.
 
 ---
+
+### 4. 🎯 Prompt Coach
+
+Prompt Coach provides pre-execution guidance without requiring a full inference request.
+
+It evaluates:
+
+- Prompt clarity
+- Redundancy
+- Structure
+- Potential token inefficiency
+
+It suggests improvements before the user submits a request.
+
+The objective is to reduce unnecessary inference while improving the quality of user inputs.
+
+---
+
+### 5. 🗺️ Eco-Plan — Structured Execution Planning
+
+For more complex tasks, CarbonSight can generate a structured execution plan before generating the final answer.
+
+The plan:
+
+- Breaks a task into manageable steps
+- Establishes an execution sequence
+- Makes reasoning structure visible
+- Helps constrain unnecessary generation
+
+This creates a more controlled execution process for complex queries.
+
+---
+
+### 6. ⚡ Thinking Budget
+
+CarbonSight's thinking-budget layer is designed to control the amount of reasoning and output allocated to each request.
+
+Instead of allowing unrestricted generation, execution policies can allocate bounded reasoning and token budgets based on the task.
+
+This helps avoid over-generation for simple requests while preserving adequate reasoning for complex ones.
+
+---
+
+### 7. 📊 Carbon Analytics
+
+CarbonSight provides an interface for visualizing the resource implications of AI usage.
+
+The interface is designed to expose:
+
+- Estimated energy consumption
+- Estimated carbon emissions
+- Estimated energy and emissions avoided
+- Cache utilization
+- Prompt optimization savings
+- Model-tier usage
+- Historical consumption trends
+
+> **Prototype disclaimer:** Carbon and energy metrics displayed in the hackathon prototype are estimates/simulated values intended to demonstrate the optimization and analytics workflow. They should not be interpreted as directly measured hardware energy consumption or independently verified emissions data.
+
+---
+
+## 🏗️ Architecture
+
+### High-Level System Architecture
+
+```mermaid
+flowchart TD
+    A[User Request] --> B[React Frontend]
+
+    B --> C[CarbonSight API]
+    C --> D[AWS Lambda Orchestration]
+
+    D --> E[Prompt Intelligence Layer]
+
+    E --> F[Prompt Coach]
+    E --> G[R-EcoWrite]
+    E --> H[Eco-Plan]
+
+    F --> I[Execution Pipeline]
+    G --> I
+    H --> I
+
+    I --> J[Semantic Embedding]
+    J --> K{Cache Match?}
+
+    K -->|Yes| L[Cached Response]
+    K -->|No| M[Execution Policy]
+
+    M --> N[Complexity and Risk Assessment]
+    N --> O[Adaptive Routing]
+
+    O --> P[Nova Micro]
+    O --> Q[Nova Lite]
+    O --> R[Nova Pro]
+
+    P --> S[Inference Layer]
+    Q --> S
+    R --> S
+
+    S --> T[Quality Verification]
+    T --> U[Response]
+
+    U --> V[Carbon Analytics]
+    V --> B
+
+    K -->|Cache Hit| V
+
+    W[(DynamoDB Semantic Cache)] <--> K
+```
+
+### Prototype Inference Architecture
+
+The current hackathon prototype uses a single inference model through Groq to ensure reliable execution within the demonstration environment.
+
+```mermaid
+flowchart LR
+    A[Prompt] --> B[CarbonSight Optimization Pipeline]
+
+    B --> C[Prompt Optimization]
+    B --> D[Semantic Cache]
+    B --> E[Execution Planning]
+
+    C --> F[Inference Layer]
+    D -->|Cache Miss| F
+    E --> F
+
+    F --> G[Single Groq-hosted Model]
+
+    G --> H[Response]
+    H --> I[Estimated Carbon Metrics]
+```
+
+### Planned MVP Routing Architecture
+
+```mermaid
+flowchart TD
+    A[Incoming Request] --> B[Request Analysis]
+
+    B --> C[Complexity Assessment]
+    B --> D[Risk Assessment]
+    B --> E[Latency / Quality Requirements]
+
+    C --> F[Execution Policy Engine]
+    D --> F
+    E --> F
+
+    F --> G{Model Tier}
+
+    G -->|Simple| H[Nova Micro]
+    G -->|Moderate| I[Nova Lite]
+    G -->|Complex / High Risk| J[Nova Pro]
+
+    H --> K[Inference]
+    I --> K
+    J --> K
+
+    K --> L[Quality Verification]
+
+    L --> M{Quality Sufficient?}
+
+    M -->|Yes| N[Return Response]
+    M -->|No| O[Escalation Policy]
+
+    O --> J
+```
+
+---
+
+## 🔬 How the Optimization Pipeline Works
+
+```mermaid
+flowchart TD
+    A[User Prompt] --> B{Prompt Coach Enabled?}
+
+    B -->|Yes| C[Clarity and Redundancy Analysis]
+    B -->|No| D[Continue]
+
+    C --> D
+
+    D --> E{R-EcoWrite Enabled?}
+
+    E -->|Yes| F[Prompt Optimization]
+    E -->|No| G[Original Prompt]
+
+    F --> H[Execution Request]
+    G --> H
+
+    H --> I{Eco-Plan Required?}
+
+    I -->|Yes| J[Generate Execution Plan]
+    I -->|No| K[Continue]
+
+    J --> K
+
+    K --> L[Semantic Cache Lookup]
+
+    L --> M{Cache Hit?}
+
+    M -->|Yes| N[Reuse Response]
+    M -->|No| O[Execution Policy]
+
+    O --> P[Model Routing]
+    P --> Q[Inference]
+
+    Q --> R[Quality Verification]
+    R --> S[Response]
+
+    N --> T[Analytics]
+    S --> T
+```
+
+---
+
+## 🧩 Technology Stack
+
+### Frontend
+
+| Technology | Role |
+|---|---|
+| React | Interactive application interface |
+| Vite | Frontend development and build tooling |
+| Tailwind CSS | Styling and UI design |
+| JavaScript | Frontend application logic |
+| Recharts / UI visualizations | Carbon and usage analytics |
+
+### Backend & Orchestration
+
+| Technology | Role |
+|---|---|
+| Python | Backend agent and orchestration logic |
+| AWS Lambda | Serverless execution environment |
+| API Gateway | HTTP API access |
+| Agent-based architecture | Modular optimization pipeline |
+
+### AI & Inference
+
+| Technology | Role |
+|---|---|
+| Groq API | Current prototype inference provider |
+| Amazon Bedrock | Planned MVP model orchestration |
+| Amazon Nova Micro | Planned lightweight inference tier |
+| Amazon Nova Lite | Planned balanced inference tier |
+| Amazon Nova Pro | Planned high-capability inference tier |
+| Embeddings | Semantic similarity and caching |
+
+### Data & Infrastructure
+
+| Technology | Role |
+|---|---|
+| Amazon DynamoDB | Semantic cache and persistence |
+| AWS CloudWatch | Logging and monitoring |
+| AWS Lambda | Backend deployment |
+| AWS API Gateway | Backend endpoint exposure |
+
+### Development
+
+| Technology | Role |
+|---|---|
+| Git & GitHub | Version control |
+| Kiro | Spec-driven development and agent coordination |
+| Vercel | Frontend deployment |
+
+---
+
+## 🧪 Prototype vs Planned MVP
+
+CarbonSight distinguishes between the working hackathon prototype and its planned production-oriented MVP.
+
+| Capability | Prototype | Planned MVP |
+|---|---|---|
+| User-facing AI interface | ✅ Implemented | Enhanced |
+| Backend orchestration | ✅ Implemented | Production hardening |
+| Prompt Coach | 🟡 Prototype implementation | Improved analysis and calibration |
+| R-EcoWrite | 🟡 Prototype implementation | Evaluation-driven optimization |
+| Eco-Plan | 🟡 Prototype implementation | More robust planning and execution |
+| Semantic caching | 🟡 Prototype pipeline | Persistent, evaluated semantic caching |
+| Inference | ✅ Single Groq-hosted model | Multi-model provider abstraction |
+| Adaptive routing | 🟡 Routing architecture / prototype logic | Actual Micro/Lite/Pro model selection |
+| Nova Micro / Lite / Pro | 🔜 Planned | Integrated inference tiers |
+| Quality-based escalation | 🔜 Planned enhancement | Implemented routing and verification |
+| Carbon metrics | 🟡 Estimated / simulated | Calibrated, validated accounting |
+| Carbon forecasting | 🟡 Extensible module | Validated forecasting |
+| Historical analytics | 🟡 Prototype UI | Persistent organization-level analytics |
+| ESG reporting | 🔜 Planned | Enterprise reporting workflows |
+| Enterprise dashboards | 🔜 Planned | Multi-user and organization-level dashboards |
+
+### Current Prototype
+
+The current prototype demonstrates the end-to-end CarbonSight optimization concept through:
+
+- A working user interface
+- Backend request orchestration
+- Prompt optimization workflows
+- Execution-planning capabilities
+- Semantic-cache pipeline
+- Live AI inference
+- Carbon analytics visualization
+- Agent-oriented modular architecture
+
+Due to model-access constraints during development, live inference currently uses a single Groq-hosted model.
+
+Energy and carbon metrics shown in the prototype are illustrative estimates and are not direct physical measurements.
+
+### Planned MVP
+
+The MVP will transition the prototype toward a real adaptive AI orchestration platform by introducing:
+
+- Multi-model inference using Amazon Nova Micro, Lite, and Pro
+- Complexity-aware routing between model tiers
+- Risk-aware routing and execution policies
+- Quality-based escalation
+- More robust semantic caching
+- Persistent analytics
+- Calibrated energy and carbon estimation
+- Organization-level AI usage analytics
+- ESG reporting capabilities
+
+---
+
+## 🖥️ Product Interface
+
+CarbonSight's interface is designed around transparency.
+
+### Model & Efficiency Indicator
+
+The interface visually communicates execution efficiency.
+
+| Indicator | Intended meaning |
+|---|---|
+| 🟢 Green | Lightweight or optimized execution |
+| 🟡 Yellow | Moderate-complexity execution |
+| 🔴 Red | Higher-complexity execution |
+
+The current prototype indicator represents the optimization state and simulated tiering where applicable; the planned MVP will tie this to actual model selection.
 
 ### Cached Responses
 
-When a response is reused via semantic cache:
-- A **“Served from cache”** label appears
-- Energy and CO₂ usage are recorded as zero
-- The indicator remains green
+When a response is served from semantic cache:
 
-This avoids redundant inference and reduces carbon cost.
+- A cache indicator is displayed
+- Redundant inference is avoided
+- Estimated savings are surfaced
 
----
+### Prompt Optimization
 
-### R-EcoWrite (Prompt Optimization)
+When R-EcoWrite is enabled:
 
-When **Optimize** is enabled:
-- The user’s original prompt is preserved
-- A green optimization chip shows the rewritten prompt and estimated savings
-- Only the optimized prompt is sent to downstream agents
+- The original prompt is preserved
+- The optimized prompt can be inspected
+- Estimated token savings are displayed
 
-Optimization is transparent and auditable.
+### Prompt Coach
 
----
-
-### Prompt Coach (Suggest Mode)
-
-Prompt Coach is advisory only:
-- No request is sent to `/ask`
-- Users see clarity, redundancy, and energy estimates
-- Helps refine prompts before spending tokens
-
----
-
-### Eco-Plan (Execution Planning)
-
-For complex queries:
-1. A step-by-step plan is generated
-2. Steps are shown in the side panel
-3. The final response follows this plan
-
-This improves accuracy and reduces hallucinations.
-
----
+Prompt Coach is designed to help users improve their prompt before execution without requiring a full generation request.
 
 ### Carbon Tooltips
 
-Hovering over responses reveals:
-- Model used
+The interface provides contextual information about:
+
+- Execution model/provider
 - Cache status
-- Predicted vs actual energy and CO₂
+- Estimated energy usage
+- Estimated CO₂ emissions
+- Estimated savings
 
 ---
 
-### Design Philosophy
 
-Carbonsight treats sustainability as a system constraint:
-- Efficient behavior is visible
-- Model usage is transparent
-- Reuse is preferred over regeneration
+## 📁 Repository Structure
+
+```text
+carbonsight-round1/
+│
+├── carbonsight-backend/
+│   │
+│   ├── lambda_function.py
+│   ├── bedrock_client.py
+│   ├── carbon_agent.py
+│   ├── carbon_forecast_agent.py
+│   ├── coach_agent.py
+│   ├── eco_rewrite_agent.py
+│   ├── eco_plan_agent.py
+│   ├── embedding_agent.py
+│   ├── routing_agent.py
+│   ├── thinking_agent.py
+│   ├── execution_policy.py
+│   ├── dynamo_cache.py
+│   ├── similarity.py
+│   └── utils.py
+│
+├── carbonsight-frontend/
+│   │
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── CarbonTooltip.jsx
+│   │   │   ├── OptimizedChip.jsx
+│   │   │   ├── PromptSuggestor.jsx
+│   │   │   ├── CarbonForecastPanel.jsx
+│   │   │   ├── Navbar.jsx
+│   │   │   └── Sidebar.jsx
+│   │   │
+│   │   └── App.jsx
+│   │
+│   ├── public/
+│   ├── index.html
+│   ├── tailwind.config.js
+│   └── vite.config.js
+│
+└── README.md
+```
 
 ---
 
-## Architecture Overview
+## 🔌 API Endpoints
 
-### Frontend
-- React + Vite
-- TailwindCSS
-- Interactive chat interface
-- Carbon visualizations and agent toggles
-
-### Backend
-- AWS Lambda (Python)
-- Amazon Bedrock (Nova models)
-- DynamoDB for semantic caching
-- Agent-based orchestration layer
+| Endpoint | Description |
+|---|---|
+| `/ask` | Main AI request endpoint |
+| `/optimize` | Prompt optimization |
+| `/coach` | Prompt coaching and efficiency suggestions |
+| `/plan` | Structured execution planning |
+| `/forecast` | Carbon usage forecasting |
 
 ---
 
-## Repository Structure
+## ⚙️ Running the Frontend Locally
 
-### Backend (`carbonsight-backend/`)
+### Prerequisites
 
-```text
-bedrock_client.py        # Bedrock model & embedding invocation
-carbon_agent.py          # Energy & CO₂ estimation
-carbon_forecast_agent.py # Forecasting logic
-coach_agent.py           # Prompt Coach agent
-eco_rewrite_agent.py     # Prompt optimization (R-EcoWrite)
-eco_plan_agent.py        # Execution plan generator
-embedding_agent.py       # Embedding & similarity pipeline
-routing_agent.py         # Complexity classification & model routing
-thinking_agent.py        # Token budget allocation
-dynamo_cache.py          # Semantic cache persistence
-similarity.py            # Vector similarity utilities
-lambda_function.py       # API router (/ask, /optimize, /coach, /plan)
-utils.py                 # Shared helpers
-Frontend (carbonsight-frontend/)
-text
-Copy code
-src/
-  components/
-    CarbonTooltip.jsx
-    OptimizedChip.jsx
-    PromptSuggestor.jsx
-    CarbonForecastPanel.jsx
-    Navbar.jsx
-    Sidebar.jsx
-  App.jsx
-public/
-index.html
-tailwind.config.js
-vite.config.js
-```
+- Node.js
+- npm
 
-## Frontend Structure (`carbonsight-frontend/`)
+### Installation
 
-```text
-src/
-  components/
-    CarbonTooltip.jsx
-    OptimizedChip.jsx
-    PromptSuggestor.jsx
-    CarbonForecastPanel.jsx
-    Navbar.jsx
-    Sidebar.jsx
-  App.jsx
-public/
-index.html
-tailwind.config.js
-vite.config.js
-
-public/
-index.html
-
-tailwind.config.js
-vite.config.js
-```
-
-## API Endpoints
-
-
-```text
-/ask	Main AI response endpoint with routing, caching, and carbon tracking
-
-/optimize	Prompt rewriting using R-EcoWrite
-
-/coach	Prompt coaching and energy estimation
-
-/plan	Eco-Plan generation for structured reasoning
-
-/forecast	Carbon usage forecasting
-```
-
-## Running the Project Locally:
-
-- Frontend
-
-```text
+```bash
 cd carbonsight-frontend
 npm install
+```
+
+### Development Server
+
+```bash
 npm run dev
 ```
 
-- Backend
-
-```text
-Deployed on AWS Lambda
-```
-
-
-(Requires AWS credentials with Bedrock access enabled)
-
-
-## Prompt Lifecycle (End-to-End Flow)
-
-```text
-User Input
-   |
-   |-- (Optional) Prompt Coach
-   |       - Clarity analysis
-   |       - Redundancy detection
-   |       - Energy estimation
-   |
-   |-- (Optional) R-EcoWrite
-   |       - Prompt rewritten to reduce tokens
-   |       - Carbon savings computed
-   |
-   |-- (Optional) Eco-Plan
-   |       - Step-by-step execution plan generated
-   |       - Plan displayed to user
-   |
-   v
-Semantic Embedding
-   |
-   |-- Similarity Check (DynamoDB)
-   |       - Cache hit → return response
-   |       - Cache miss → continue
-   |
-   v
-Complexity Classification
-   |
-   |-- Model Routing
-   |       - Micro / Lite / Pro (Nova models)
-   |
-   v
-LLM Invocation (Amazon Bedrock)
-   |
-   |-- Energy + CO₂ Estimation
-   |
-   v
-Response Returned
-   |
-   |-- Cache Stored
-   |-- Metrics Visualized
-```
-
-## AWS Technology Stack
-
-### Compute & Orchestration
-  - AWS Lambda (Stateless agent orchestration)
-
-### Generative AI
-  - Amazon Bedrock
-    - **amazon.nova-micro-v1:0**: Classification, routing, prompt rewriting
-    - **amazon.nova-lite-v1:0**: Standard responses, medium complexity
-    - **amazon.nova-pro-v1:0**: Complex reasoning and long-form responses
-
-### Storage & Caching
-  - Amazon DynamoDB (Semantic cache for embeddings)
-
-### Monitoring
-  - CloudWatch
-
-### ESG logs and reports (future)
-  - s3
-
-### Forecasting and Trend modelling (future)
-  - SageMaker
+Vite will start the development server and provide a local URL.
 
 ---
 
-## Kiro Usage
+## ☁️ Backend Deployment
 
-Kiro was used as a **spec-first coordination layer** to structure Carbonsight’s multi-agent system and dashboards.
+The backend is deployed using AWS Lambda and exposed through API Gateway.
 
-Instead of writing features directly in code, Kiro locked down **what each agent and dashboard is responsible for**, and then implemented against those specs.
+The current backend architecture includes:
 
----
+- AWS Lambda-based orchestration
+- API Gateway endpoints
+- DynamoDB-backed cache infrastructure
+- AI inference integrations
 
-### Specs — Feature-by-Feature, Not Theory
+Local backend development and deployment require the appropriate AWS credentials, environment variables, and model-provider access.
 
-A separate Kiro spec for each major Carbonsight capability:
-
-- **R-EcoWrite (Prompt Optimization)**
-  - Defined when rewriting should trigger
-  - Defined expected energy and CO₂ outputs
-  - Prevented rewriting from changing user intent
-
-- **Eco-Plan (Execution Planning)**
-  - Defined when planning is allowed (medium/complex queries only)
-  - Defined plan structure (ordered, bounded steps)
-  - Ensured plans are shown to the user before execution
-
-- **Prompt Coach**
-  - Defined clarity scoring and feedback format
-  - Defined UI-only behavior (no backend execution)
-  - Defined energy estimation as advisory, not enforced
-
-- **Model Routing**
-  - Defined thresholds for Nova Micro / Lite / Pro
-  - Defined fallback behavior during throttling
-  - Defined sustainability-first routing rules
-
-- **Dashboards (Upcoming)**
-  - User-level efficiency score
-  - Team-level aggregation and leaderboards
-  - Admin-level ESG and usage analytics
-
-Each spec produced:
-- Concrete requirements (`WHEN X → SYSTEM SHALL Y`)
-- A clear data flow (frontend → Lambda → Bedrock → cache)
-- A task list that mapped directly to files and endpoints
-
-This helped avoid feature overlap and agent conflicts as the system grew.
+**Never commit API keys, credentials, or environment files to GitHub.**
 
 ---
 
-### Hooks — Keeping Agent Code Clean Under Pressure
+## 🌍 Sustainability Philosophy
 
-Kiro hooks used mainly as **guardrails** during fast iteration:
+CarbonSight treats sustainability as an optimization constraint—not merely a dashboard metric.
 
-- Checked new agent files for missing error handling
-- Flagged inconsistent API response shapes
-- Helped keep routing, caching, and carbon metrics aligned
-- Reduced breakage when modifying Lambda handlers quickly
+Its design principles are:
 
-This mattered a lot once multiple agents were calling Bedrock in different ways.
+1. **Avoid unnecessary inference**  
+   Reuse existing results when possible.
 
----
+2. **Reduce token consumption**  
+   Optimize prompts before execution.
 
-### Steering — Enforcing Sustainability by Default
+3. **Use appropriately sized models**  
+   Avoid excessive compute for simple tasks.
 
-Steering was used to keep global behavior consistent:
+4. **Control reasoning effort**  
+   Allocate computation according to task complexity.
 
-- Prefer low-carbon models unless complexity demands otherwise
-- Run optimization before planning or execution
-- Prevent accidental overuse of Nova Pro
-- Keep carbon accounting consistent across features
+5. **Make impact visible**  
+   Expose efficiency and estimated resource consumption.
 
----
-
-### Why Kiro Mattered Here
-
-Kiro helped:
-- Build multiple GenAI agents without losing control
-- Keep prompt lifecycle and execution transparent
-- Design dashboards in parallel with backend logic
-- Maintain production discipline during a hackathon
+6. **Preserve user experience**  
+   Optimization should not come at the expense of useful responses.
 
 ---
 
-## Why This Project Fits the Hackathon
+## 🔭 Roadmap
 
-- Built entirely on **AWS Generative AI infrastructure**
-- Directly addresses **Climate & Sustainability**
-- Demonstrates **agentic system design at scale**
-- Goes beyond chat into:
-  - Prompt optimization
-  - Execution planning
-  - Carbon observability
-  - Responsible AI usage
-- Designed from day one for **enterprise dashboards and ESG reporting**
+### Phase 1 — Hackathon Prototype
+
+- [x] AI orchestration interface
+- [x] Backend API
+- [x] Agent-oriented architecture
+- [x] Prompt optimization workflow
+- [x] Prompt Coach
+- [x] Structured planning
+- [x] Semantic caching pipeline
+- [x] Carbon analytics interface
+- [x] Live inference
+
+### Phase 2 — Adaptive Inference MVP
+
+- [ ] Amazon Nova Micro / Lite / Pro integration
+- [ ] Adaptive model selection
+- [ ] Complexity-based execution policy
+- [ ] Risk-aware routing
+- [ ] Quality verification and escalation
+- [ ] Improved semantic-cache evaluation
+- [ ] Calibrated carbon estimation
+
+### Phase 3 — Enterprise AI Sustainability
+
+- [ ] Organization-wide analytics
+- [ ] Historical AI usage tracking
+- [ ] Team-level efficiency insights
+- [ ] ESG reporting workflows
+- [ ] AI usage heatmaps
+- [ ] Carbon forecasting
+- [ ] Enterprise policy controls
 
 ---
 
-## Future Extensions
+## 🏆 Hackathon Context
 
-- Organization-wide ESG reporting
-- Model usage heatmaps
-- Sustainability leaderboards
-- SageMaker-based forecasting models
-- Optional blockchain-backed sustainability credits
+CarbonSight was developed as part of an AWS-sponsored generative AI hackathon.
+
+The project explores how agentic AI orchestration and AWS infrastructure can help make generative AI applications more efficient, measurable, and sustainable.
+
+The focus extends beyond simply measuring AI's environmental impact—to actively reducing unnecessary inference through optimization, reuse, and intelligent execution policies.
 
 ---
 
-## Author
+## 🛠️ Development Approach
 
-**Advita Shrivastava**  
-AWS ImpactX – Generative AI Innovate & Build Challenge
+CarbonSight was developed using a spec-first approach with Kiro to coordinate agent responsibilities, feature requirements, data flows, and implementation tasks.
+
+Separate specifications were developed for:
+
+- Prompt optimization
+- Execution planning
+- Prompt coaching
+- Model routing
+- Dashboard capabilities
+
+This helped maintain modularity and consistency while rapidly developing the prototype.
+
+---
+
+## 👩‍💻 Author
+
+**Advita Shrivastava**
+
+Built for the AWS ImpactX – Generative AI Innovate & Build Challenge.
+
+---
+
+## 📄 License
+
+Add your project's license here.

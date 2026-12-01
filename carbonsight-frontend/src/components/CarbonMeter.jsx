@@ -36,7 +36,7 @@ export default function CarbonMeter({ carbon, model, cached }) {
         <div className={`w-3 h-3 rounded-full ${bubbleColor} animate-pulse`}></div>
 
         <span className="text-xs text-white/70">
-          Used: {used.toFixed(6)} kWh | Saved: {saved.toFixed(6)} kWh
+          Used: {used < 0.001 ? `${(used * 1000).toFixed(3)} Wh` : `${used.toFixed(3)} kWh`} | Saved: {saved < 0.001 ? `${(saved * 1000).toFixed(3)} Wh` : `${saved.toFixed(3)} kWh`}
         </span>
       </div>
 

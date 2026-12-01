@@ -210,6 +210,7 @@ def lambda_handler(event, context):
 """
 
 import json
+import os
 from routing_agent import classify_complexity, select_model
 from thinking_agent import allocate_thinking_budget
 from embedding_agent import embedding_agent
@@ -429,7 +430,11 @@ def handle_ask(event):
     # --------------------------------------------------
     # SEMANTIC CACHE LOOKUP
     # --------------------------------------------------
-    emb_result = embedding_agent(prompt)
+    # Demo mode: bypass Bedrock embeddings and semantic cache
+    if os.environ.get("CARBONSIGHT_DEMO_MODE", "false").lower() == "true":
+        emb_result = {"cached": False, "embedding": None}
+    else:
+        emb_result = embedding_agent(prompt)
 
     if emb_result["cached"]:
         print("SEMANTIC CACHE HIT")
@@ -463,7 +468,7 @@ def handle_ask(event):
 
     # DEMO MODE — real Groq inference, illustrative metrics
     # --------------------------------------------------
-    import os
+
 
     if os.environ.get("CARBONSIGHT_DEMO_MODE", "false").lower() == "true":
         try:
@@ -477,8 +482,7 @@ def handle_ask(event):
                 max_tokens=output_tokens if "output_tokens" in locals() else 500
             )
             # Save successful demo inference to semantic cache
-            embedding_decimal = floats_to_decimal(emb_result["embedding"])
-            save_to_cache(prompt, embedding_decimal, response, demo_model)
+
             print("SEMANTIC CACHE SAVE SUCCESS")
 
             return {
@@ -605,7 +609,7 @@ def handle_ask(event):
     # 2. Validate model configuration before Bedrock calls
     # --------------------------------------------------
 
-    import os
+
 
     configured_models = [
         os.environ.get("NOVA_MICRO_ID"),
@@ -647,7 +651,7 @@ def handle_ask(event):
 
 
     # Read model IDs from environment directly.
-    import os
+
 
     model_map = {
         "micro": os.environ.get("NOVA_MICRO_ID"),

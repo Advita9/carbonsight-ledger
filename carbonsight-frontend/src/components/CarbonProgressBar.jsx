@@ -1,5 +1,12 @@
 // src/components/CarbonProgressBar.jsx
 
+const formatEnergy = (value = 0) => {
+  const n = Number(value) || 0;
+  return n < 0.001
+    ? `${(n * 1000).toFixed(3)} Wh`
+    : `${n.toFixed(3)} kWh`;
+};
+
 export default function CarbonProgressBar({
   used = 0,
   saved = 0,
@@ -23,8 +30,8 @@ export default function CarbonProgressBar({
       </div>
 
       <div className="flex justify-between text-xs">
-        <span className="text-red-400">{used.toFixed(6)} kWh</span>
-        <span className="text-green-400">{saved.toFixed(6)} kWh</span>
+        <span className="text-red-400">{formatEnergy(used)}</span>
+        <span className="text-green-400">{formatEnergy(saved)}</span>
       </div>
 
       {demo && (
