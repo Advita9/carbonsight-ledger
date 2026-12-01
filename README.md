@@ -1,4 +1,4 @@
-# CarbonSight 🌱
+# CarbonSight 
 
 ### Carbon-Aware Agentic AI Orchestration Platform
 
@@ -12,7 +12,7 @@ Rather than treating every prompt as an independent request to an LLM, CarbonSig
 
 ---
 
-## 🚀 Overview
+##  Overview
 
 As generative AI adoption scales, inference becomes a growing source of computational cost, latency, and energy consumption.
 
@@ -30,7 +30,7 @@ The platform is designed for organizations building AI-powered applications that
 
 ---
 
-## 💡 What CarbonSight Does
+## What CarbonSight Does
 
 CarbonSight transforms a conventional prompt-response interaction into an optimized execution pipeline.
 
@@ -46,9 +46,9 @@ CarbonSight transforms a conventional prompt-response interaction into an optimi
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-### 1. ♻️ Carbon-Aware Model Routing
+### 1. Carbon-Aware Model Routing
 
 Different requests require different levels of reasoning.
 
@@ -76,7 +76,7 @@ The routing architecture is designed to prevent unnecessary escalation to larger
 
 ---
 
-### 2. 🧠 Semantic Caching
+### 2. Semantic Caching
 
 CarbonSight identifies semantically similar requests and reuses previous responses rather than performing redundant inference.
 
@@ -99,7 +99,7 @@ Cache hits bypass the generation stage entirely.
 
 ---
 
-### 3. ✍️ R-EcoWrite — Prompt Optimization Agent
+### 3. R-EcoWrite — Prompt Optimization Agent
 
 R-EcoWrite optimizes prompts before execution.
 
@@ -118,7 +118,7 @@ The system can expose the optimized prompt and estimated token savings to mainta
 
 ---
 
-### 4. 🎯 Prompt Coach
+### 4. Prompt Coach
 
 Prompt Coach provides pre-execution guidance without requiring a full inference request.
 
@@ -135,7 +135,7 @@ The objective is to reduce unnecessary inference while improving the quality of 
 
 ---
 
-### 5. 🗺️ Eco-Plan — Structured Execution Planning
+### 5. Eco-Plan — Structured Execution Planning
 
 For more complex tasks, CarbonSight can generate a structured execution plan before generating the final answer.
 
@@ -150,7 +150,7 @@ This creates a more controlled execution process for complex queries.
 
 ---
 
-### 6. ⚡ Thinking Budget
+### 6. Thinking Budget
 
 CarbonSight's thinking-budget layer is designed to control the amount of reasoning and output allocated to each request.
 
@@ -160,7 +160,7 @@ This helps avoid over-generation for simple requests while preserving adequate r
 
 ---
 
-### 7. 📊 Carbon Analytics
+### 7. Carbon Analytics
 
 CarbonSight provides an interface for visualizing the resource implications of AI usage.
 
@@ -178,7 +178,7 @@ The interface is designed to expose:
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### High-Level System Architecture
 
@@ -285,7 +285,7 @@ flowchart TD
 
 ---
 
-## 🔬 How the Optimization Pipeline Works
+## How the Optimization Pipeline Works
 
 ```mermaid
 flowchart TD
@@ -330,7 +330,7 @@ flowchart TD
 
 ---
 
-## 🧩 Technology Stack
+## Technology Stack
 
 ### Frontend
 
@@ -381,7 +381,7 @@ flowchart TD
 
 ---
 
-## 🧪 Prototype vs Planned MVP
+## Prototype vs Planned MVP
 
 CarbonSight distinguishes between the working hackathon prototype and its planned production-oriented MVP.
 
@@ -485,7 +485,7 @@ The interface provides contextual information about:
 ---
 
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```text
 carbonsight-round1/
@@ -530,7 +530,7 @@ carbonsight-round1/
 
 ---
 
-## 🔌 API Endpoints
+## API Endpoints
 
 | Endpoint | Description |
 |---|---|
@@ -542,7 +542,7 @@ carbonsight-round1/
 
 ---
 
-## ⚙️ Running the Frontend Locally
+## Running the Frontend Locally
 
 ### Prerequisites
 
@@ -566,7 +566,7 @@ Vite will start the development server and provide a local URL.
 
 ---
 
-## ☁️ Backend Deployment
+## Backend Deployment
 
 The backend is deployed using AWS Lambda and exposed through API Gateway.
 
@@ -583,7 +583,7 @@ Local backend development and deployment require the appropriate AWS credentials
 
 ---
 
-## 🌍 Sustainability Philosophy
+## Sustainability Philosophy
 
 CarbonSight treats sustainability as an optimization constraint—not merely a dashboard metric.
 
@@ -609,7 +609,7 @@ Its design principles are:
 
 ---
 
-## 🔭 Roadmap
+## Roadmap
 
 ### Phase 1 — Hackathon Prototype
 
@@ -645,7 +645,7 @@ Its design principles are:
 
 ---
 
-## 🏆 Hackathon Context
+## Hackathon Context
 
 CarbonSight was developed as part of an AWS-sponsored generative AI hackathon.
 
@@ -655,7 +655,7 @@ The focus extends beyond simply measuring AI's environmental impact—to activel
 
 ---
 
-## 🛠️ Development Approach
+## Development Approach
 
 CarbonSight was developed using a spec-first approach with Kiro to coordinate agent responsibilities, feature requirements, data flows, and implementation tasks.
 
@@ -671,7 +671,7 @@ This helped maintain modularity and consistency while rapidly developing the pro
 
 ---
 
-## 👩‍💻 Author
+## Author
 
 **Advita Shrivastava**
 
@@ -679,6 +679,6 @@ Built for the AWS ImpactX – Generative AI Innovate & Build Challenge.
 
 ---
 
-## 📄 License
+## License
 
 Add your project's license here.

@@ -1,0 +1,14 @@
+{
+  "version": "2.0",
+  "rawPath": "/ask",
+  "requestContext": {
+    "http": {
+      "method": "POST"
+    }
+  },
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"prompt\":\"Explain why turning off unused lights saves energy in one sentence.\"}",
+  "isBase64Encoded": false
+}
